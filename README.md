@@ -80,20 +80,59 @@ src/
   │   └── WalletApp.tsx      # Main UI component
   ├── services/
   │   └── mockBackend.ts     # Mock backend service
+  ├── __tests__/
+  │   ├── wallet.test.ts     # Wallet service tests
+  │   └── mockBackend.test.ts # Mock backend tests
   ├── wallet.ts              # Wallet service (JS bridge)
   └── types.ts               # TypeScript type definitions
 
-android/app/src/main/java/com/wallettest/wallet/
-  ├── WalletModule.kt        # React Native bridge
-  ├── WalletKeyManager.kt    # Key management (Android Keystore)
-  ├── TransactionSigner.kt   # Transaction signing logic
-  └── WalletException.kt     # Custom exception handling
+android/app/src/
+  ├── main/java/com/wallettest/wallet/
+  │   ├── WalletModule.kt        # React Native bridge
+  │   ├── WalletKeyManager.kt    # Key management (Android Keystore)
+  │   ├── TransactionSigner.kt   # Transaction signing logic
+  │   └── WalletException.kt     # Custom exception handling
+  └── test/java/com/wallettest/wallet/
+      ├── WalletKeyManagerTest.kt    # Key manager tests
+      └── TransactionSignerTest.kt   # Transaction signer tests
 
 docs/
   ├── THREAT_MODEL.md        # Security threat analysis
   ├── TRADE_OFFS.md          # Design decisions
   └── PRODUCTION.md          # Production considerations
 ```
+
+## Testing
+
+The project includes comprehensive unit tests for both native and JavaScript layers.
+
+### Running Tests
+
+#### React Native (Jest)
+```bash
+npm test
+```
+
+Tests cover:
+- `wallet.ts`: Service wrapper validation, error handling, biometric integration
+- `mockBackend.ts`: Transaction validation, replay protection, error scenarios
+
+#### Android (JUnit)
+```bash
+cd android
+./gradlew test
+```
+
+Tests cover:
+- `WalletKeyManager`: Key generation, retrieval, existence checks
+- `TransactionSigner`: Transaction signing, nonce validation, canonical format, amount validation
+
+### Test Coverage
+
+- ✅ **Unit Tests**: Native modules (Android), JavaScript services
+- ✅ **Error Handling**: Key invalidation, authentication failures, invalid inputs
+- ✅ **Replay Protection**: Nonce validation, duplicate detection
+- ✅ **Validation**: Amount format, transaction structure, signature verification
 
 ## Documentation
 
