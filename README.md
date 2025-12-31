@@ -1,97 +1,102 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Mobile Wallet
 
-# Getting Started
+A React Native mobile wallet application that securely signs payment transactions locally using Android Keystore. The private key never leaves the device's secure storage, and all cryptographic operations are performed in the native layer.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **Secure Key Management**: Private keys stored in Android Keystore (hardware-backed when available)
+- **Local Transaction Signing**: All signing operations performed natively
+- **Biometric Authentication**: User authentication required for key generation and transaction signing
+- **Replay Protection**: Strictly increasing nonce with atomic validation
+- **Mock Backend**: Simulated backend for transaction processing
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Requirements
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- Node.js >= 20
+- React Native 0.83.1
+- Android SDK (for Android development)
+- Device with screen lock enabled (PIN, pattern, or password)
 
-```sh
-# Using npm
-npm start
+## Installation
 
-# OR using Yarn
-yarn start
+1. Install dependencies:
+```bash
+npm install
 ```
 
-## Step 2: Build and run your app
+2. For Android, ensure you have Android Studio and SDK configured.
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Running the Application
 
 ### Android
 
-```sh
-# Using npm
+1. Start Metro bundler:
+```bash
+npm start
+```
+
+2. In a new terminal, run:
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+**Note**: Ensure your Android device or emulator has a screen lock (PIN, pattern, or password) enabled before running the app.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## How It Works
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+### Key Generation
 
-```sh
-bundle install
+1. Tap "Generate Key Pair"
+2. Authenticate using biometrics or device PIN/password
+3. A cryptographic key pair is generated in Android Keystore
+4. The public key is displayed; the private key never leaves secure storage
+
+### Transaction Signing
+
+1. Enter transaction details:
+   - **Amount**: Transaction amount (e.g., "100.50")
+   - **Currency**: Currency code (e.g., "USD")
+   - **Nonce**: Automatically managed (read-only)
+
+2. Tap "Sign & Send Transaction"
+3. Authenticate using biometrics or device PIN/password
+4. The transaction is signed natively using the private key
+5. Only the signature is returned to the JavaScript layer
+6. The signed transaction is sent to the mock backend
+
+### Security Architecture
+
+- **Private Key**: Stored exclusively in Android Keystore, never exposed to JavaScript
+- **Signing**: Performed in native Kotlin layer using ECDSA (secp256r1, SHA256)
+- **Authentication**: Required for both key generation and transaction signing
+- **Nonce Management**: Stored in EncryptedSharedPreferences with atomic validation
+- **Replay Protection**: Backend validates nonce uniqueness
+
+## Project Structure
+
+```
+src/
+  ├── components/
+  │   └── WalletApp.tsx      # Main UI component
+  ├── services/
+  │   └── mockBackend.ts     # Mock backend service
+  ├── wallet.ts              # Wallet service (JS bridge)
+  └── types.ts               # TypeScript type definitions
+
+android/app/src/main/java/com/wallettest/wallet/
+  ├── WalletModule.kt        # React Native bridge
+  ├── WalletKeyManager.kt    # Key management (Android Keystore)
+  ├── TransactionSigner.kt   # Transaction signing logic
+  └── WalletException.kt     # Custom exception handling
+
+docs/
+  ├── THREAT_MODEL.md        # Security threat analysis
+  ├── TRADE_OFFS.md          # Design decisions
+  └── PRODUCTION.md          # Production considerations
 ```
 
-Then, and every time you update your native dependencies, run:
+## Documentation
 
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- [Threat Model](docs/THREAT_MODEL.md) - Security threats and mitigations
+- [Trade-offs](docs/TRADE_OFFS.md) - Design decisions and trade-offs
+- [Production](docs/PRODUCTION.md) - Production deployment considerations
